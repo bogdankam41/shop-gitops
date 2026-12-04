@@ -1,0 +1,63 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: descheduler
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes-sigs.github.io/descheduler/
+    chart: descheduler
+    targetRevision: 0.36.0
+    helm:
+      releaseName: descheduler
+      valuesObject:
+        cmdOptions:
+          v: 3
+        deschedulerPolicy:
+          metricsProviders:
+          - source: KubernetesMetrics
+          profiles:
+          - name: default
+            pluginConfig:
+            - args:
+                nodeFit: true
+                podProtections:
+                  defaultDisabled:
+                  - PodsWithLocalStorage
+                  extraEnabled:
+                  - PodsWithPVC
+              name: DefaultEvictor
+            - args:
+                evictionLimits:
+                  node: 2
+                metricsUtilization:
+                  source: KubernetesMetrics
+                targetThresholds:
+                  cpu: 70
+                  memory: 65
+                  pods: 50
+                thresholds:
+                  cpu: 20
+                  memory: 40
+                  pods: 20
+              name: LowNodeUtilization
+            plugins:
+              balance:
+                enabled:
+                - LowNodeUtilization
+        deschedulerPolicyAPIVersion: descheduler/v1alpha2
+        kind: CronJob
+        resources:
+          limits:
+            memory: 128Mi
+          requests:
+            cpu: 20m
+            memory: 64Mi
+        schedule: '*/5 * * * *'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    syncOptions:
+    - ApplyOutOfSyncOnly=true
