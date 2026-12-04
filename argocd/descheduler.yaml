@@ -59,5 +59,6 @@ spec:
     server: https://kubernetes.default.svc
     namespace: kube-system
   syncPolicy:
-    syncOptions:
-    - ApplyOutOfSyncOnly=true
+    automated:
+      prune: true
+      selfHeal: true
