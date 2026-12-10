@@ -1,0 +1,47 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  annotations:
+    pod-policies.kyverno.io/autogen-controllers: none
+  name: verify-shop-signature
+spec:
+  admission: true
+  background: false
+  emitWarning: false
+  rules:
+  - match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          namespaces:
+          - shop-prod
+    name: verify-ghcr-key
+    skipBackgroundRequests: true
+    verifyImages:
+    - attestors:
+      - entries:
+        - keys:
+            ctlog:
+              ignoreSCT: true
+            publicKeys: '-----BEGIN PUBLIC KEY-----
+
+              MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyEThgaWEvFQMkRSb3u96G6wzLLAx
+
+              naN7nlc/pjcxSp+gy5+t6Kd2zlqrjZRcTzGKGCyJmxLnAvaDwCNOFIeuDw==
+
+              -----END PUBLIC KEY-----'
+            rekor:
+              ignoreTlog: true
+            signatureAlgorithm: sha256
+          signatureAlgorithm: sha256
+      imageReferences:
+      - ghcr.io/bogdankam41/shop-app*
+      imageRegistryCredentials:
+        secrets:
+        - ghcr-pull-kyverno
+      mutateDigest: true
+      required: true
+      useCache: true
+      verifyDigest: true
+  validationFailureAction: Enforce
