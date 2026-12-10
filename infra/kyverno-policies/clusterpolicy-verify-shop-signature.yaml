@@ -39,7 +39,7 @@ spec:
       - ghcr.io/bogdankam41/shop-app*
       imageRegistryCredentials:
         secrets:
-        - ghcr-pull-kyverno
+        - ghcr-pull-kyverno-sealed
       mutateDigest: true
       required: true
       useCache: true
