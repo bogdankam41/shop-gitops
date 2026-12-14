@@ -7,6 +7,8 @@ kind: Application
 metadata:
   name: cnpg-operator
   namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
@@ -43,6 +45,8 @@ kind: Application
 metadata:
   name: cnpg-barman-plugin
   namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
